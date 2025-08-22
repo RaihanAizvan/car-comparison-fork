@@ -1,0 +1,284 @@
+<%- include('partials/header') %>
+<link rel="stylesheet" href="/css/style.css">
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-user"></i> My Profile</h1>
+            <a href="/dashboard" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Profile Information -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user-edit"></i> Edit Profile Information</h5>
+            </div>
+            <div class="card-body">
+                <form action="/users/profile?_method=PUT" method="POST" id="profileForm">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="username" name="username" 
+                               value="<%= userData.username %>" required>
+                        <div class="form-text">Your unique username for login</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               value="<%= userData.email %>" required>
+                        <div class="form-text">Your email address</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <input type="text" class="form-control" value="<%= userData.role %>" readonly>
+                        <div class="form-text">Your role in the system (cannot be changed)</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Member Since</label>
+                        <input type="text" class="form-control" 
+                               value="<%= new Date(userData.created_at).toLocaleDateString() %>" readonly>
+                        <div class="form-text">Date when you joined the platform</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Update Profile
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Change Password -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-lock"></i> Change Password</h5>
+            </div>
+            <div class="card-body">
+                <form action="/users/password?_method=PUT" method="POST" id="passwordForm">
+                    <div class="mb-3">
+                        <label for="current_password" class="form-label">Current Password <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="current_password" name="current_password" required>
+                        <div class="form-text">Enter your current password to verify</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label">New Password <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="new_password" name="new_password" 
+                               required minlength="6">
+                        <div class="form-text">Password must be at least 6 characters long</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label">Confirm New Password <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                        <div class="form-text">Please confirm your new password</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-key"></i> Change Password
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Account Statistics -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Account Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="border rounded p-3">
+                            <i class="fas fa-calendar-alt fa-2x text-primary mb-2"></i>
+                            <h4 class="text-primary">
+                                <%= Math.floor((new Date() - new Date(userData.created_at)) / (1000 * 60 * 60 * 24)) %>
+                            </h4>
+                            <p class="mb-0">Days as Member</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="border rounded p-3">
+                            <i class="fas fa-user-shield fa-2x text-success mb-2"></i>
+                            <h4 class="text-success"><%= userData.role %></h4>
+                            <p class="mb-0">Account Type</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="border rounded p-3">
+                            <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                            <h4 class="text-info">
+                                <%= new Date(userData.created_at).toLocaleDateString() %>
+                            </h4>
+                            <p class="mb-0">Join Date</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="border rounded p-3">
+                            <i class="fas fa-check-circle fa-2x text-warning mb-2"></i>
+                            <h4 class="text-warning">Active</h4>
+                            <p class="mb-0">Account Status</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Security Tips -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-shield-alt"></i> Security Tips</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-lock text-success"></i> Password Security</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Use at least 6 characters</li>
+                            <li><i class="fas fa-check text-success"></i> Include numbers and symbols</li>
+                            <li><i class="fas fa-check text-success"></i> Don't share with others</li>
+                            <li><i class="fas fa-check text-success"></i> Change regularly</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-user-shield text-info"></i> Account Protection</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Keep login credentials private</li>
+                            <li><i class="fas fa-check text-success"></i> Logout from shared devices</li>
+                            <li><i class="fas fa-check text-success"></i> Report suspicious activity</li>
+                            <li><i class="fas fa-check text-success"></i> Use strong passwords</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center mb-3">
+                        <a href="/dashboard" class="btn btn-outline-primary btn-lg w-100">
+                            <i class="fas fa-home fa-2x mb-2 d-block"></i>
+                            Dashboard
+                        </a>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <a href="/cars" class="btn btn-outline-success btn-lg w-100">
+                            <i class="fas fa-car fa-2x mb-2 d-block"></i>
+                            Browse Cars
+                        </a>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <a href="/compare" class="btn btn-outline-info btn-lg w-100">
+                            <i class="fas fa-balance-scale fa-2x mb-2 d-block"></i>
+                            Compare Cars
+                        </a>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <a href="/logout" class="btn btn-outline-danger btn-lg w-100">
+                            <i class="fas fa-sign-out-alt fa-2x mb-2 d-block"></i>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Profile form validation
+    const profileForm = document.getElementById('profileForm');
+    if (profileForm) {
+        profileForm.addEventListener('submit', function(e) {
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            
+            if (username.length < 3) {
+                e.preventDefault();
+                alert('Username must be at least 3 characters long!');
+                document.getElementById('username').focus();
+                return false;
+            }
+            
+            if (!email.includes('@')) {
+                e.preventDefault();
+                alert('Please enter a valid email address!');
+                document.getElementById('email').focus();
+                return false;
+            }
+        });
+    }
+    
+    // Password form validation
+    const passwordForm = document.getElementById('passwordForm');
+    if (passwordForm) {
+        passwordForm.addEventListener('submit', function(e) {
+            const currentPassword = document.getElementById('current_password').value;
+            const newPassword = document.getElementById('new_password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            
+            if (newPassword.length < 6) {
+                e.preventDefault();
+                alert('New password must be at least 6 characters long!');
+                document.getElementById('new_password').focus();
+                return false;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                e.preventDefault();
+                alert('New passwords do not match!');
+                document.getElementById('confirm_password').focus();
+                return false;
+            }
+            
+            if (currentPassword === newPassword) {
+                e.preventDefault();
+                alert('New password must be different from current password!');
+                document.getElementById('new_password').focus();
+                return false;
+            }
+        });
+    }
+    
+    // Real-time password confirmation
+    const newPasswordInput = document.getElementById('new_password');
+    const confirmPasswordInput = document.getElementById('confirm_password');
+    
+    if (newPasswordInput && confirmPasswordInput) {
+        confirmPasswordInput.addEventListener('input', function() {
+            if (this.value !== newPasswordInput.value) {
+                this.setCustomValidity('Passwords do not match');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    }
+});
+</script>

@@ -1,0 +1,12 @@
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/dashboard">Home</a></li>
+                <% if (typeof title !== 'undefined') { %>
+                <li class="breadcrumb-item active" aria-current="page"><%= title %></li>
+                <% } %>
+            </ol>
+        </nav>
+    </div>
+</div>

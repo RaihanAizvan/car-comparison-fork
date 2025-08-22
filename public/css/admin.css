@@ -1,0 +1,38 @@
+/* Admin Bootstrap-only overrides: keep it simple and default */
+
+/* Provide minimal styling for elements referenced by admin views */
+.stats-card {
+	background: var(--bs-primary);
+	color: #fff;
+	border-radius: 0.75rem;
+	padding: 1.5rem;
+	text-align: center;
+}
+
+.stats-card .stats-number {
+	font-size: 2.25rem;
+	font-weight: 700;
+	margin-bottom: 0.25rem;
+}
+
+.stats-card .stats-label {
+	font-size: 0.95rem;
+	opacity: 0.9;
+}
+
+.login-card, .card {
+	/* ensure cards look like default bootstrap without custom site gradients */
+	box-shadow: none;
+}
+
+/* Tables */
+table.table thead th {
+	white-space: nowrap;
+}
+
+/* Breadcrumb spacing */
+.breadcrumb {
+	margin-bottom: 1rem;
+}
+
+

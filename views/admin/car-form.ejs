@@ -1,0 +1,306 @@
+<!-- Admin CSS includes (Bootstrap only) -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/css/admin.css">
+
+<%- include('../partials/header') %>
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i class="fas fa-<%= typeof editCar !== 'undefined' ? 'edit' : 'plus' %>"></i> 
+                <%= typeof editCar !== 'undefined' ? 'Edit Car' : 'Add New Car' %>
+            </h1>
+            <a href="/admin/cars" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Cars
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-car"></i> 
+                    <%= typeof editCar !== 'undefined' ? 'Edit Car Information' : 'Car Information' %>
+                </h5>
+            </div>
+            <div class="card-body">
+                <form action="<%= typeof editCar !== 'undefined' ? `/admin/cars/${editCar.id}?_method=PUT` : '/admin/cars' %>" 
+                      method="POST" id="carForm">
+                    
+                    <!-- Basic Information -->
+                    <h6 class="text-primary mb-3"><i class="fas fa-info-circle"></i> Basic Information</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="brand" class="form-label">Brand <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="brand" name="brand" 
+                                   value="<%= typeof editCar !== 'undefined' ? editCar.brand : '' %>" 
+                                   required>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   value="<%= typeof editCar !== 'undefined' ? editCar.name : '' %>" 
+                                   required>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="model" class="form-label">Model <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="model" name="model" 
+                                   value="<%= typeof editCar !== 'undefined' ? editCar.model : '' %>" 
+                                   required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="year" class="form-label">Year <span class="text-danger">*</span></label>
+                            <select class="form-select" id="year" name="year" required>
+                                <option value="">Select Year</option>
+                                <% for(let i = new Date().getFullYear(); i >= 2010; i--) { %>
+                                <option value="<%= i %>" 
+                                        <%= typeof editCar !== 'undefined' && editCar.year == i ? 'selected' : '' %>>
+                                    <%= i %>
+                                </option>
+                                <% } %>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="seating_capacity" class="form-label">Seating Capacity <span class="text-danger">*</span></label>
+                            <select class="form-select" id="seating_capacity" name="seating_capacity" required>
+                                <option value="">Select Capacity</option>
+                                <% for(let i = 2; i <= 8; i++) { %>
+                                <option value="<%= i %>" 
+                                        <%= typeof editCar !== 'undefined' && editCar.seating_capacity == i ? 'selected' : '' %>>
+                                    <%= i %> persons
+                                </option>
+                                <% } %>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Pricing -->
+                    <h6 class="text-primary mb-3 mt-4"><i class="fas fa-tag"></i> Pricing</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="price" class="form-label">Ex-Showroom Price (₹) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="price" name="price" 
+                                   value="<%= typeof editCar !== 'undefined' ? editCar.price : '' %>" 
+                                   min="0" step="0.01" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="on_road_price" class="form-label">On Road Price (₹) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="on_road_price" name="on_road_price" 
+                                   value="<%= typeof editCar !== 'undefined' ? editCar.on_road_price : '' %>" 
+                                   min="0" step="0.01" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Performance -->
+                    <h6 class="text-primary mb-3 mt-4"><i class="fas fa-tachometer-alt"></i> Performance</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="power_hp" class="form-label">Power (HP) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="power_hp" name="power_hp" 
+                                   value="<%= typeof editCar !== 'undefined' ? editCar.power_hp : '' %>" 
+                                   min="0" required>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="engine_cc" class="form-label">Engine (CC)</label>
+                            <input type="number" class="form-control" id="engine_cc" name="engine_cc" 
+                                   value="<%= typeof editCar !== 'undefined' ? editCar.engine_cc : '' %>" 
+                                   min="0">
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="mileage_kmpl" class="form-label">Mileage (kmpl)</label>
+                            <input type="number" class="form-control" id="mileage_kmpl" name="mileage_kmpl" 
+                                   value="<%= typeof editCar !== 'undefined' ? editCar.mileage_kmpl : '' %>" 
+                                   min="0" step="0.1">
+                        </div>
+                    </div>
+                    
+                    <!-- Technical Specifications -->
+                    <h6 class="text-primary mb-3 mt-4"><i class="fas fa-cogs"></i> Technical Specifications</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="fuel_type" class="form-label">Fuel Type <span class="text-danger">*</span></label>
+                            <select class="form-select" id="fuel_type" name="fuel_type" required>
+                                <option value="">Select Fuel Type</option>
+                                <option value="Petrol" <%= typeof editCar !== 'undefined' && editCar.fuel_type === 'Petrol' ? 'selected' : '' %>>Petrol</option>
+                                <option value="Diesel" <%= typeof editCar !== 'undefined' && editCar.fuel_type === 'Diesel' ? 'selected' : '' %>>Diesel</option>
+                                <option value="EV" <%= typeof editCar !== 'undefined' && editCar.fuel_type === 'EV' ? 'selected' : '' %>>Electric (EV)</option>
+                                <option value="Hybrid" <%= typeof editCar !== 'undefined' && editCar.fuel_type === 'Hybrid' ? 'selected' : '' %>>Hybrid</option>
+                                <option value="CNG" <%= typeof editCar !== 'undefined' && editCar.fuel_type === 'CNG' ? 'selected' : '' %>>CNG</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="transmission" class="form-label">Transmission <span class="text-danger">*</span></label>
+                            <select class="form-select" id="transmission" name="transmission" required>
+                                <option value="">Select Transmission</option>
+                                <option value="Manual" <%= typeof editCar !== 'undefined' && editCar.transmission === 'Manual' ? 'selected' : '' %>>Manual</option>
+                                <option value="Automatic" <%= typeof editCar !== 'undefined' && editCar.transmission === 'Automatic' ? 'selected' : '' %>>Automatic</option>
+                                <option value="CVT" <%= typeof editCar !== 'undefined' && editCar.transmission === 'CVT' ? 'selected' : '' %>>CVT</option>
+                                <option value="DCT" <%= typeof editCar !== 'undefined' && editCar.transmission === 'DCT' ? 'selected' : '' %>>DCT</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- EV Specifications (optional, for EVs) -->
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="battery_capacity_kWh" class="form-label">Battery Capacity (kWh)</label>
+                            <input type="number" class="form-control" id="battery_capacity_kWh" name="battery_capacity_kWh" 
+                                   value="<%= typeof editCar !== 'undefined' ? editCar.battery_capacity_kWh || '' : '' %>" 
+                                   min="0" step="0.1">
+                            <div class="form-text">For EVs: e.g., 30.2</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="range_km" class="form-label">Range (km)</label>
+                            <input type="number" class="form-control" id="range_km" name="range_km" 
+                                   value="<%= typeof editCar !== 'undefined' ? editCar.range_km || '' : '' %>" 
+                                   min="0" step="1">
+                            <div class="form-text">Claimed/ARAI range</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="tyre_size" class="form-label">Tyre Size</label>
+                            <input type="text" class="form-control" id="tyre_size" name="tyre_size" 
+                                   placeholder="e.g., 215/60 R16"
+                                   value="<%= typeof editCar !== 'undefined' ? editCar.tyre_size || '' : '' %>">
+                        </div>
+                    </div>
+                    
+                    <!-- Additional Details -->
+                    <h6 class="text-primary mb-3 mt-4"><i class="fas fa-plus-circle"></i> Additional Details</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="image_url" class="form-label">Image URL</label>
+                            <input type="url" class="form-control" id="image_url" name="image_url" 
+                                   value="<%= typeof editCar !== 'undefined' ? editCar.image_url || '' : '' %>" 
+                                   placeholder="https://example.com/car-image.jpg">
+                            <div class="form-text">Optional: URL to car image</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3" 
+                                      placeholder="Enter car description..."><%= typeof editCar !== 'undefined' ? editCar.description || '' : '' %></textarea>
+                            <div class="form-text">Optional: Brief description of the car</div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" onclick="history.back()">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-<%= typeof editCar !== 'undefined' ? 'save' : 'plus' %>"></i> 
+                            <%= typeof editCar !== 'undefined' ? 'Update Car' : 'Add Car' %>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Information</h5>
+            </div>
+            <div class="card-body">
+                <h6>Required Fields</h6>
+                <ul class="list-unstyled">
+                    <li><span class="text-danger">*</span> - Must be filled</li>
+                    <li>All basic car information</li>
+                    <li>Pricing details</li>
+                    <li>Performance specifications</li>
+                    <li>Technical details</li>
+                </ul>
+                
+                <hr>
+                
+                <h6>Fuel Types</h6>
+                <ul class="list-unstyled">
+                    <li><span class="badge bg-primary">Petrol</span> - Traditional fuel</li>
+                    <li><span class="badge bg-info">Diesel</span> - Higher efficiency</li>
+                    <li><span class="badge bg-warning">EV</span> - Electric vehicle</li>
+                    <li><span class="badge bg-success">Hybrid</span> - Combined power</li>
+                    <li><span class="badge bg-secondary">CNG</span> - Compressed natural gas</li>
+                </ul>
+                
+                <hr>
+                
+                <h6>Transmission Types</h6>
+                <ul class="list-unstyled">
+                    <li><strong>Manual:</strong> Traditional gear shifting</li>
+                    <li><strong>Automatic:</strong> Easy driving experience</li>
+                    <li><strong>CVT:</strong> Continuously variable</li>
+                    <li><strong>DCT:</strong> Dual-clutch technology</li>
+                </ul>
+                
+                <hr>
+                
+                <h6>Tips</h6>
+                <div class="alert alert-info">
+                    <small>
+                        <i class="fas fa-lightbulb"></i>
+                        <strong>Pro Tips:</strong><br>
+                        • Use high-quality images for better presentation<br>
+                        • Accurate specifications help users make better decisions<br>
+                        • Regular updates keep information current
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('carForm');
+    
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const price = parseFloat(document.getElementById('price').value);
+            const onRoadPrice = parseFloat(document.getElementById('on_road_price').value);
+            
+            if (onRoadPrice <= price) {
+                e.preventDefault();
+                alert('On Road Price must be greater than Ex-Showroom Price!');
+                document.getElementById('on_road_price').focus();
+                return false;
+            }
+            
+            if (price < 0 || onRoadPrice < 0) {
+                e.preventDefault();
+                alert('Prices cannot be negative!');
+                return false;
+            }
+        });
+    }
+    
+    // Auto-calculate on-road price (basic calculation)
+    const priceInput = document.getElementById('price');
+    const onRoadPriceInput = document.getElementById('on_road_price');
+    
+    if (priceInput && onRoadPriceInput) {
+        priceInput.addEventListener('input', function() {
+            const price = parseFloat(this.value) || 0;
+            const onRoadPrice = price * 1.15; // Rough estimate with taxes
+            onRoadPriceInput.value = Math.round(onRoadPrice);
+        });
+    }
+});
+</script>

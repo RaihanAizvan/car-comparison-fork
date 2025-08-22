@@ -1,0 +1,245 @@
+<%- include('partials/header') %>
+<link rel="stylesheet" href="/css/style.css">
+
+<!-- Welcome Section -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h3 class="mb-0">
+            <i class="fas fa-home me-2"></i>
+            Welcome, <%= user.username %>!
+        </h3>
+    </div>
+    <div class="card-body">
+        <p class="lead mb-0">Discover and compare cars to find your perfect match. Use the filters below to narrow down your search.</p>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number"><%= cars.length %></div>
+            <div class="stats-label">Total Cars</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+            <div class="stats-number"><%= brands.length %></div>
+            <div class="stats-label">Brands</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+            <div class="stats-number"><%= fuelTypes.length %></div>
+            <div class="stats-label">Fuel Types</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+            <div class="stats-number">4</div>
+            <div class="stats-label">Max Compare</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters Section -->
+<div class="filters-section">
+    <h4 class="mb-3">
+        <i class="fas fa-filter me-2"></i>
+        Filter Cars
+    </h4>
+    <form action="/cars" method="GET" class="filter-row">
+        <div class="mb-3">
+            <label for="brand" class="form-label">Brand</label>
+            <select class="form-select" id="brand" name="brand">
+                <option value="">All Brands</option>
+                <% brands.forEach(function(brand) { %>
+                    <option value="<%= brand %>"><%= brand %></option>
+                <% }); %>
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label for="fuel_type" class="form-label">Fuel Type</label>
+            <select class="form-select" id="fuel_type" name="fuel_type">
+                <option value="">All Fuel Types</option>
+                <% fuelTypes.forEach(function(fuelType) { %>
+                    <option value="<%= fuelType %>"><%= fuelType %></option>
+                <% }); %>
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label for="search" class="form-label">Search</label>
+            <input type="text" class="form-control" id="search" name="search" placeholder="Search cars...">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">&nbsp;</label>
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-search me-2"></i>
+                Apply Filters
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Featured Cars -->
+<div class="card">
+    <div class="card-header">
+        <h4 class="mb-0">
+            <i class="fas fa-star me-2"></i>
+            Featured Cars
+        </h4>
+    </div>
+    <div class="card-body">
+        <% if (cars.length > 0) { %>
+            <div class="car-grid">
+                <% cars.slice(0, 6).forEach(function(car) { %>
+                    <div class="car-card">
+                        <div class="car-image">
+                            <% if (car.image_url) { %>
+                                <img src="<%= car.image_url %>" alt="<%= car.name %>" class="w-100 h-100">
+                            <% } else { %>
+                                <div class="d-flex align-items-center justify-content-center h-100">
+                                    <i class="fas fa-car fa-3x text-muted"></i>
+                                </div>
+                            <% } %>
+                        </div>
+                        <div class="car-details">
+                            <div class="car-brand"><%= car.brand %></div>
+                            <div class="car-name"><%= car.name %></div>
+                            <div class="car-price">₹<%= car.on_road_price.toLocaleString() %></div>
+                            
+                            <div class="car-specs">
+                                <div class="spec-item">
+                                    <div class="spec-value"><%= car.power_hp %></div>
+                                    <div class="spec-label">HP</div>
+                                </div>
+                                <div class="spec-item">
+                                    <div class="spec-value"><%= car.fuel_type %></div>
+                                    <div class="spec-label">Fuel</div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex gap-2">
+                                <a href="/cars/<%= car._id %>" class="btn btn-outline-primary btn-sm flex-fill">
+                                    <i class="fas fa-eye me-1"></i>
+                                    View Details
+                                </a>
+                                <button class="btn btn-primary btn-sm" onclick="addToComparison('<%= car._id %>')">
+                                    <i class="fas fa-plus me-1"></i>
+                                    Compare
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+            
+            <% if (cars.length > 6) { %>
+                <div class="text-center mt-4">
+                    <a href="/cars" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-list me-2"></i>
+                        View All Cars
+                    </a>
+                </div>
+            <% } %>
+        <% } else { %>
+            <div class="text-center py-5">
+                <i class="fas fa-car fa-4x text-muted mb-3"></i>
+                <h5 class="text-muted">No cars available</h5>
+                <p class="text-muted">Cars will appear here once they are added by an administrator.</p>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-balance-scale fa-3x text-primary mb-3"></i>
+                <h5>Compare Cars</h5>
+                <p class="text-muted">Select up to 4 cars and compare their specifications side by side.</p>
+                <a href="/compare" class="btn btn-primary">
+                    <i class="fas fa-arrow-right me-2"></i>
+                    Start Comparing
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-car fa-3x text-success mb-3"></i>
+                <h5>Browse All Cars</h5>
+                <p class="text-muted">Explore our complete collection of cars with detailed information.</p>
+                <a href="/cars" class="btn btn-success">
+                    <i class="fas fa-arrow-right me-2"></i>
+                    Browse Cars
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-sign-out-alt fa-3x text-danger mb-3"></i>
+                <h5>Logout</h5>
+                <p class="text-muted">Sign out of your account when you're done.</p>
+                <a href="/logout" class="btn btn-danger">
+                    <i class="fas fa-sign-out-alt me-2"></i>
+                    Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function addToComparison(carId) {
+    // Get current comparison cars from localStorage
+    let comparisonCars = JSON.parse(localStorage.getItem('comparisonCars') || '[]');
+    
+    // Check if car is already in comparison
+    if (comparisonCars.includes(carId)) {
+        alert('This car is already in your comparison list!');
+        return;
+    }
+    
+    // Check if we can add more cars (max 4)
+    if (comparisonCars.length >= 4) {
+        alert('You can only compare up to 4 cars at a time. Please remove some cars first.');
+        return;
+    }
+    
+    // Add car to comparison
+    comparisonCars.push(carId);
+    localStorage.setItem('comparisonCars', JSON.stringify(comparisonCars));
+    
+    // Show success message
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'alert alert-success alert-dismissible fade show';
+    alertDiv.innerHTML = `
+        <i class="fas fa-check-circle me-2"></i>
+        Car added to comparison list! 
+        <a href="/compare" class="alert-link">View Comparison</a>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    // Insert alert at the top of the container
+    const container = document.querySelector('.container');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Auto-hide after 3 seconds
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 3000);
+}
+</script>

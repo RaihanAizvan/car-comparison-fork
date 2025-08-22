@@ -1,0 +1,267 @@
+<%- include('partials/header') %>
+<link rel="stylesheet" href="/css/style.css">
+
+<!-- Comparison Header -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h3 class="mb-0">
+            <i class="fas fa-balance-scale me-2"></i>
+            Car Comparison
+        </h3>
+    </div>
+    <div class="card-body">
+        <p class="lead mb-0">Select up to 4 cars to compare their specifications side by side.</p>
+    </div>
+</div>
+
+<!-- Car Selection Form -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-car me-2"></i>
+            Select Cars to Compare
+        </h5>
+    </div>
+    <div class="card-body">
+        <form id="comparisonForm" action="/compare" method="GET">
+            <div class="row">
+                <% for(let i = 1; i <= 4; i++) { %>
+                    <div class="col-md-3 mb-3">
+                        <label for="car<%= i %>" class="form-label">Car <%= i %></label>
+                        <select class="form-select" id="car<%= i %>" name="cars" onchange="this.form.submit()">
+                            <option value="">-- Select Car --</option>
+                            <% allCars.forEach(function(car) { %>
+                                <option value="<%= car._id %>" 
+                                        <%= selectedCars.find(sc => sc._id.toString() === car._id.toString()) ? 'selected' : '' %>>
+                                    <%= car.brand %> <%= car.name %>
+                                </option>
+                            <% }); %>
+                        </select>
+                    </div>
+                <% } %>
+            </div>
+            
+            <div class="text-center mt-3">
+                <button type="button" class="btn btn-outline-secondary me-2" onclick="clearSelections()">
+                    <i class="fas fa-eraser me-2"></i>
+                    Clear All
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sync-alt me-2"></i>
+                    Update Comparison
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<% if (selectedCars.length > 0) { %>
+    <!-- Comparison Results -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-chart-bar me-2"></i>
+                Comparison Results (<%= selectedCars.length %> cars)
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table comparison-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Specification</th>
+                            <% selectedCars.forEach(function(car) { %>
+                                <th>
+                                    <div class="text-center">
+                                        <div class="fw-bold"><%= car.brand %></div>
+                                        <div class="small"><%= car.name %></div>
+                                        <div class="badge bg-primary mt-1"><%= car.model %></div>
+                                    </div>
+                                </th>
+                            <% }); %>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Basic Information -->
+                        <tr class="table-light">
+                            <td colspan="<%= selectedCars.length + 1 %>" class="fw-bold text-primary">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Basic Information
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Year</td>
+                            <% selectedCars.forEach(function(car) { %>
+                                <td><%= car.year %></td>
+                            <% }); %>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Fuel Type</td>
+                            <% selectedCars.forEach(function(car) { %>
+                                <td>
+                                    <span class="badge bg-<%= car.fuel_type === 'petrol' ? 'danger' : car.fuel_type === 'diesel' ? 'warning' : 'success' %>">
+                                        <%= car.fuel_type %>
+                                    </span>
+                                </td>
+                            <% }); %>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Transmission</td>
+                            <% selectedCars.forEach(function(car) { %>
+                                <td><%= car.transmission %></td>
+                            <% }); %>
+                        </tr>
+                        
+                        <!-- Pricing -->
+                        <tr class="table-light">
+                            <td colspan="<%= selectedCars.length + 1 %>" class="fw-bold text-success">
+                                <i class="fas fa-rupee-sign me-2"></i>
+                                Pricing
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Ex-Showroom Price</td>
+                            <% selectedCars.forEach(function(car) { %>
+                                <td class="fw-bold text-success">₹<%= car.price.toLocaleString() %></td>
+                            <% }); %>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">On-Road Price</td>
+                            <% selectedCars.forEach(function(car) { %>
+                                <td class="fw-bold text-success">₹<%= car.on_road_price.toLocaleString() %></td>
+                            <% }); %>
+                        </tr>
+                        
+                        <!-- Performance -->
+                        <tr class="table-light">
+                            <td colspan="<%= selectedCars.length + 1 %>" class="fw-bold text-danger">
+                                <i class="fas fa-tachometer-alt me-2"></i>
+                                Performance
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Power (HP)</td>
+                            <% selectedCars.forEach(function(car) { %>
+                                <td class="fw-bold text-danger"><%= car.power_hp %> HP</td>
+                            <% }); %>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Battery Capacity (kWh)</td>
+                            <% selectedCars.forEach(function(car) { %>
+                                <td><%= car.fuel_type === 'EV' || car.fuel_type === 'ev' || car.fuel_type === 'Ev' ? (car.battery_capacity_kWh ? car.battery_capacity_kWh + ' kWh' : '—') : 'N/A' %></td>
+                            <% }); %>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Range (km)</td>
+                            <% selectedCars.forEach(function(car) { %>
+                                <td><%= car.fuel_type === 'EV' || car.fuel_type === 'ev' || car.fuel_type === 'Ev' ? (car.range_km ? car.range_km + ' km' : '—') : 'N/A' %></td>
+                            <% }); %>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Engine (CC)</td>
+                            <% selectedCars.forEach(function(car) { %>
+                                <td><%= car.engine_cc ? car.engine_cc + ' cc' : 'N/A' %></td>
+                            <% }); %>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Mileage (kmpl)</td>
+                            <% selectedCars.forEach(function(car) { %>
+                                <td><%= car.mileage_kmpl ? car.mileage_kmpl + ' kmpl' : 'N/A' %></td>
+                            <% }); %>
+                        </tr>
+                        
+                        <!-- Dimensions & Capacity -->
+                        <tr class="table-light">
+                            <td colspan="<%= selectedCars.length + 1 %>" class="fw-bold text-info">
+                                <i class="fas fa-ruler-combined me-2"></i>
+                                Dimensions & Capacity
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Seating Capacity</td>
+                            <% selectedCars.forEach(function(car) { %>
+                                <td><%= car.seating_capacity %> persons</td>
+                            <% }); %>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Tyre Size</td>
+                            <% selectedCars.forEach(function(car) { %>
+                                <td><%= car.tyre_size || '—' %></td>
+                            <% }); %>
+                        </tr>
+                        
+                        <!-- Description -->
+                        <tr class="table-light">
+                            <td colspan="<%= selectedCars.length + 1 %>" class="fw-bold text-secondary">
+                                <i class="fas fa-align-left me-2"></i>
+                                Description
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Description</td>
+                            <% selectedCars.forEach(function(car) { %>
+                                <td class="small">
+                                    <%= car.description || 'No description available' %>
+                                </td>
+                            <% }); %>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="text-center mt-4">
+        <a href="/dashboard" class="btn btn-outline-primary me-2">
+            <i class="fas fa-arrow-left me-2"></i>
+            Back to Dashboard
+        </a>
+        <button class="btn btn-outline-secondary me-2" onclick="clearSelections()">
+            <i class="fas fa-eraser me-2"></i>
+            Clear Selection
+        </button>
+        <button class="btn btn-success" onclick="window.print()">
+            <i class="fas fa-print me-2"></i>
+            Print Comparison
+        </button>
+    </div>
+<% } else { %>
+    <!-- No Cars Selected -->
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="fas fa-balance-scale fa-4x text-muted mb-3"></i>
+            <h5 class="text-muted">No Cars Selected</h5>
+            <p class="text-muted">Please select cars from the dropdowns above to start comparing.</p>
+            <a href="/cars" class="btn btn-primary">
+                <i class="fas fa-car me-2"></i>
+                Browse Cars
+            </a>
+        </div>
+    </div>
+<% } %>
+
+<script>
+function clearSelections() {
+    // Clear all select elements
+    for (let i = 1; i <= 4; i++) {
+        document.getElementById('car' + i).value = '';
+    }
+    
+    // Submit the form to update the page
+    document.getElementById('comparisonForm').submit();
+}
+
+// Auto-submit form when selections change
+document.addEventListener('DOMContentLoaded', function() {
+    const selects = document.querySelectorAll('select[name="cars"]');
+    selects.forEach(select => {
+        select.addEventListener('change', function() {
+            // Small delay to allow user to see the change
+            setTimeout(() => {
+                this.form.submit();
+            }, 100);
+        });
+    });
+});
+</script>
